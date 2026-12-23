@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Every path below lives inside the app's private cache, so no runtime
+         permission is needed. Files are purged automatically by the system. -->
+    <cache-path name="exports" path="exports/" />
+</resources>

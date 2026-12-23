@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône adaptative : trame réseau stylisée (nœuds + lien) en cyan sur bleu nuit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Nœud central -->
+    <path
+        android:fillColor="#00B0CC"
+        android:pathData="M54,54m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <!-- Nœuds satellites -->
+    <path
+        android:fillColor="#7DE7F6"
+        android:pathData="M28,32m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+    <path
+        android:fillColor="#7DE7F6"
+        android:pathData="M80,32m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+    <path
+        android:fillColor="#7DE7F6"
+        android:pathData="M54,82m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+    <!-- Liens -->
+    <path
+        android:strokeColor="#00B0CC"
+        android:strokeWidth="3"
+        android:pathData="M32,36 L47,49" />
+    <path
+        android:strokeColor="#00B0CC"
+        android:strokeWidth="3"
+        android:pathData="M76,36 L61,49" />
+    <path
+        android:strokeColor="#00B0CC"
+        android:strokeWidth="3"
+        android:pathData="M54,64 L54,76" />
+</vector>
