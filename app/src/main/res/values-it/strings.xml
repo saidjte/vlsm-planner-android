@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marchio -->
+    <string name="app_tagline">Suddivisione IPv4 a maschera variabile</string>
+
+    <!-- Azioni -->
+    <string name="action_calculate">Calcola</string>
+    <string name="action_example">Esempio</string>
+    <string name="action_add">Aggiungi</string>
+    <string name="action_show">Mostra</string>
+    <string name="action_hide">Nascondi</string>
+    <string name="action_delete_subnet">Elimina %1$s</string>
+
+    <!-- Rete di partenza -->
+    <string name="section_base_network">Rete di partenza</string>
+    <string name="field_cidr_label">Indirizzo CIDR</string>
+    <string name="field_cidr_helper">Notazione CIDR: indirizzo di rete allineato + prefisso da /0 a /32.</string>
+
+    <!-- Sottoreti -->
+    <string name="section_subnets">Sottoreti (%1$d)</string>
+    <string name="subnets_empty_hint">Nessuna sottorete. Aggiungi almeno una esigenza di host.</string>
+    <string name="field_name_label">Nome</string>
+    <string name="field_hosts_label">Host</string>
+    <string name="subnet_new_name">Sottorete %1$d</string>
+
+    <!-- Efficienza -->
+    <string name="section_efficiency">Efficienza della rete</string>
+    <string name="efficiency_word">efficienza</string>
+    <string name="stat_block_capacity">Capacità del blocco</string>
+    <string name="stat_requested_hosts">Host richiesti</string>
+    <string name="stat_allocated_addresses">Indirizzi allocati</string>
+    <string name="stat_remaining_range">Intervallo residuo</string>
+    <string name="stat_remaining_none">nessuno (blocco pieno)</string>
+    <string name="unit_addresses">%1$d indirizzi</string>
+    <string name="occupation_line">Occupazione del blocco: %1$d / %2$d indirizzi</string>
+
+    <!-- Piano -->
+    <string name="section_plan">Piano di indirizzamento</string>
+    <string name="subnet_network_label">Rete</string>
+    <string name="subnet_broadcast_label">Broadcast</string>
+    <string name="subnet_first_usable_label">Primo IP utilizzabile</string>
+    <string name="subnet_last_usable_label">Ultimo IP</string>
+    <string name="subnet_capacity_label">Capacità</string>
+    <string name="subnet_capacity_value">%1$d host / %2$d indirizzi</string>
+    <string name="subnet_waste_label">Spreco</string>
+    <string name="subnet_waste_value">%1$d indirizzi</string>
+
+    <!-- Passi didattici -->
+    <string name="section_steps">Capire la risoluzione passo per passo</string>
+    <string name="steps_collapsed_hint">Apri questa sezione per vedere il ragionamento VLSM applicato ai tuoi dati: ordinamento, dimensionamento dei blocchi, assegnazione.</string>
+
+    <!-- Esportazione -->
+    <string name="section_export">Esporta il piano</string>
+    <string name="export_hint">«PDF» e «CSV» salvano tramite il selettore file di Android; «Condividi» invia direttamente il file (email, WhatsApp…).</string>
+    <string name="action_share_pdf">Condividi PDF</string>
+    <string name="action_share_csv">Condividi CSV</string>
+    <string name="share_chooser_title">Condividi il piano VLSM</string>
+    <string name="export_pdf_success">Piano PDF salvato con successo.</string>
+    <string name="export_csv_success">File CSV salvato con successo.</string>
+    <string name="export_failed">Esportazione non riuscita: %1$s</string>
+    <string name="export_error_unknown">errore sconosciuto</string>
+    <string name="share_subject">Piano di indirizzamento VLSM — %1$s</string>
+
+    <!-- Nomi predefiniti ed esempio -->
+    <string name="subnet_default_1">Marketing</string>
+    <string name="subnet_default_2">Contabilità</string>
+    <string name="subnet_default_3">Tecnico</string>
+    <string name="subnet_default_4">Direzione</string>
+    <string name="example_site_a">Sede A</string>
+    <string name="example_site_b">Sede B</string>
+    <string name="example_site_c">Sede C</string>
+    <string name="example_site_d">Sede D</string>
+    <string name="example_site_e">Sede E</string>
+
+    <!-- Errori e passi del calcolo -->
+    <string name="err_invalid_cidr">Indirizzo di rete non valido. Formato atteso: 192.168.10.0/24</string>
+    <string name="err_not_aligned">L\'indirizzo non è allineato su /%1$d. Primo indirizzo valido: %2$s</string>
+    <string name="err_no_subnets">Aggiungi almeno una sottorete.</string>
+    <string name="err_min_one_host">Ogni sottorete deve richiedere almeno 1 host.</string>
+    <string name="err_name_required">Ogni sottorete deve avere un nome.</string>
+    <string name="err_overflow_too_big">La sottorete «%1$s» richiede %2$d host: nessun blocco /%3$d entra nella rete di partenza.</string>
+    <string name="err_overflow_capacity">Capacità del blocco superata: la rete di partenza contiene solo %1$d indirizzi mentre il piano ne richiede almeno %2$d.</string>
+    <string name="step1_title">Passo 1 — Ordinamento decrescente</string>
+    <string name="step1_detail">Le sottoreti sono trattate dalla più grande alla più piccola per minimizzare la frammentazione. Ordine scelto: %1$s.</string>
+    <string name="step2_title">Passo 2 — Dimensione dei blocchi</string>
+    <string name="step2_detail_intro">Per ogni sottorete si cerca n tale che 2^n ≥ host + 2 (l\'indirizzo di rete e il broadcast sono riservati). %1$s</string>
+    <string name="step2_block_line">%1$s: %2$d host + 2 = 2^%3$d → %4$d indirizzi</string>
+    <string name="step3_title">Passo 3 — Assegnazione sequenziale</string>
+    <string name="step3_detail">I blocchi vengono disposti uno accanto all\'altro a partire da %1$s, ciascuno allineato alla propria dimensione (confine naturale), senza mai sovrapporsi. Ultimo blocco assegnato: %2$s.</string>
+
+    <!-- PDF -->
+    <string name="plan_title">Piano di indirizzamento VLSM</string>
+    <string name="pdf_header_line">Rete %1$s • Maschera %2$s • %3$s</string>
+    <string name="pdf_summary_title">Sintesi</string>
+    <string name="pdf_summary_capacity">Capacità del blocco di partenza: %1$d indirizzi (%2$d utilizzabili)</string>
+    <string name="pdf_summary_requested">Host effettivamente richiesti: %1$d</string>
+    <string name="pdf_summary_allocated">Indirizzi allocati (somma dei blocchi): %1$d</string>
+    <string name="pdf_summary_efficiency">Efficienza complessiva: %1$s %%</string>
+    <string name="pdf_summary_remaining">Intervallo residuo: %1$s (%2$d indirizzi)</string>
+    <string name="pdf_summary_remaining_none">Intervallo residuo: nessuno — blocco interamente utilizzato</string>
+    <string name="pdf_col_name">Sottorete</string>
+    <string name="pdf_col_hosts">Host</string>
+    <string name="pdf_col_cidr">CIDR</string>
+    <string name="pdf_col_network">Indirizzo di rete</string>
+    <string name="pdf_col_first">Primo IP</string>
+    <string name="pdf_col_last">Ultimo IP</string>
+    <string name="pdf_col_broadcast">Broadcast</string>
+    <string name="pdf_col_wasted">Perduti</string>
+    <string name="pdf_footer">Generato da VLSM Planner — metodo VLSM: ordinamento decrescente, blocchi allineati, assegnazione sequenziale.</string>
+
+    <!-- CSV -->
+    <string name="csv_base_network_label">Rete di partenza</string>
+    <string name="csv_base_mask_label">Maschera di partenza</string>
+    <string name="csv_total_addresses_label">Indirizzi totali del blocco</string>
+    <string name="csv_requested_label">Host richiesti</string>
+    <string name="csv_allocated_label">Indirizzi allocati</string>
+    <string name="csv_efficiency_label" formatted="false">Efficienza (%)</string>
+    <string name="csv_remaining_label">Intervallo residuo</string>
+    <string name="csv_remaining_none">nessuno</string>
+    <string name="csv_remaining_count_label">Indirizzi residui</string>
+    <string name="csv_col_name">Sottorete</string>
+    <string name="csv_col_requested">Host richiesti</string>
+    <string name="csv_col_usable">Host utilizzabili</string>
+    <string name="csv_col_prefix">Prefisso CIDR</string>
+    <string name="csv_col_mask">Maschera decimale</string>
+    <string name="csv_col_network">Indirizzo di rete</string>
+    <string name="csv_col_first">Primo IP</string>
+    <string name="csv_col_last">Ultimo IP</string>
+    <string name="csv_col_broadcast">Broadcast</string>
+    <string name="csv_col_block">Dimensione del blocco</string>
+    <string name="csv_col_wasted">Indirizzi perduti</string>
+</resources>

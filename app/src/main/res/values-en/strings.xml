@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand -->
+    <string name="app_tagline">Variable-length IPv4 subnetting</string>
+
+    <!-- Actions -->
+    <string name="action_calculate">Calculate</string>
+    <string name="action_example">Example</string>
+    <string name="action_add">Add</string>
+    <string name="action_show">Show</string>
+    <string name="action_hide">Hide</string>
+    <string name="action_delete_subnet">Delete %1$s</string>
+
+    <!-- Base network -->
+    <string name="section_base_network">Base network</string>
+    <string name="field_cidr_label">CIDR address</string>
+    <string name="field_cidr_helper">CIDR notation: aligned network address + prefix /0 to /32.</string>
+
+    <!-- Subnets -->
+    <string name="section_subnets">Subnets (%1$d)</string>
+    <string name="subnets_empty_hint">No subnets yet. Add at least one host requirement.</string>
+    <string name="field_name_label">Name</string>
+    <string name="field_hosts_label">Hosts</string>
+    <string name="subnet_new_name">Subnet %1$d</string>
+
+    <!-- Efficiency -->
+    <string name="section_efficiency">Network efficiency</string>
+    <string name="efficiency_word">efficiency</string>
+    <string name="stat_block_capacity">Block capacity</string>
+    <string name="stat_requested_hosts">Requested hosts</string>
+    <string name="stat_allocated_addresses">Allocated addresses</string>
+    <string name="stat_remaining_range">Remaining range</string>
+    <string name="stat_remaining_none">none (block full)</string>
+    <string name="unit_addresses">%1$d addresses</string>
+    <string name="occupation_line">Block usage: %1$d / %2$d addresses</string>
+
+    <!-- Plan -->
+    <string name="section_plan">Addressing plan</string>
+    <string name="subnet_network_label">Network</string>
+    <string name="subnet_broadcast_label">Broadcast</string>
+    <string name="subnet_first_usable_label">First usable IP</string>
+    <string name="subnet_last_usable_label">Last IP</string>
+    <string name="subnet_capacity_label">Capacity</string>
+    <string name="subnet_capacity_value">%1$d hosts / %2$d addresses</string>
+    <string name="subnet_waste_label">Waste</string>
+    <string name="subnet_waste_value">%1$d addresses</string>
+
+    <!-- Step-by-step -->
+    <string name="section_steps">Understanding the step-by-step resolution</string>
+    <string name="steps_collapsed_hint">Open this section to see the VLSM reasoning applied to your data: sorting, block sizing, assignment.</string>
+
+    <!-- Export -->
+    <string name="section_export">Export the plan</string>
+    <string name="export_hint">“PDF” and “CSV” save via the Android file picker; “Share” sends the file directly (email, WhatsApp…).</string>
+    <string name="action_share_pdf">Share PDF</string>
+    <string name="action_share_csv">Share CSV</string>
+    <string name="share_chooser_title">Share the VLSM plan</string>
+    <string name="export_pdf_success">PDF plan saved successfully.</string>
+    <string name="export_csv_success">CSV file saved successfully.</string>
+    <string name="export_failed">Export failed: %1$s</string>
+    <string name="export_error_unknown">unknown error</string>
+    <string name="share_subject">VLSM addressing plan — %1$s</string>
+
+    <!-- Default names and example -->
+    <string name="subnet_default_1">Marketing</string>
+    <string name="subnet_default_2">Accounting</string>
+    <string name="subnet_default_3">Engineering</string>
+    <string name="subnet_default_4">Management</string>
+    <string name="example_site_a">Site A</string>
+    <string name="example_site_b">Site B</string>
+    <string name="example_site_c">Site C</string>
+    <string name="example_site_d">Site D</string>
+    <string name="example_site_e">Site E</string>
+
+    <!-- Calculation errors and steps -->
+    <string name="err_invalid_cidr">Invalid network address. Expected format: 192.168.10.0/24</string>
+    <string name="err_not_aligned">The address is not aligned on /%1$d. First valid address: %2$s</string>
+    <string name="err_no_subnets">Add at least one subnet.</string>
+    <string name="err_min_one_host">Each subnet must request at least 1 host.</string>
+    <string name="err_name_required">Each subnet must have a name.</string>
+    <string name="err_overflow_too_big">Subnet “%1$s” requires %2$d hosts: no /%3$d block fits in the base network.</string>
+    <string name="err_overflow_capacity">Block capacity exceeded: the base network contains only %1$d addresses while the plan needs at least %2$d.</string>
+    <string name="step1_title">Step 1 — Descending sort</string>
+    <string name="step1_detail">Subnets are processed from largest to smallest to minimize fragmentation. Order chosen: %1$s.</string>
+    <string name="step2_title">Step 2 — Block sizes</string>
+    <string name="step2_detail_intro">For each subnet we look for n such that 2^n ≥ hosts + 2 (the network and broadcast addresses are reserved). %1$s</string>
+    <string name="step2_block_line">%1$s: %2$d hosts + 2 = 2^%3$d → %4$d addresses</string>
+    <string name="step3_title">Step 3 — Sequential assignment</string>
+    <string name="step3_detail">Blocks are laid out side by side from %1$s, each aligned to its size (natural boundary), never overlapping. Last allocated block: %2$s.</string>
+
+    <!-- PDF -->
+    <string name="plan_title">VLSM addressing plan</string>
+    <string name="pdf_header_line">Network %1$s • Mask %2$s • %3$s</string>
+    <string name="pdf_summary_title">Summary</string>
+    <string name="pdf_summary_capacity">Base block capacity: %1$d addresses (%2$d usable)</string>
+    <string name="pdf_summary_requested">Hosts actually requested: %1$d</string>
+    <string name="pdf_summary_allocated">Allocated addresses (sum of blocks): %1$d</string>
+    <string name="pdf_summary_efficiency">Overall efficiency: %1$s %%</string>
+    <string name="pdf_summary_remaining">Remaining range: %1$s (%2$d addresses)</string>
+    <string name="pdf_summary_remaining_none">Remaining range: none — block fully used</string>
+    <string name="pdf_col_name">Subnet</string>
+    <string name="pdf_col_hosts">Hosts</string>
+    <string name="pdf_col_cidr">CIDR</string>
+    <string name="pdf_col_network">Network address</string>
+    <string name="pdf_col_first">First IP</string>
+    <string name="pdf_col_last">Last IP</string>
+    <string name="pdf_col_broadcast">Broadcast</string>
+    <string name="pdf_col_wasted">Wasted</string>
+    <string name="pdf_footer">Generated by VLSM Planner — VLSM method: descending sort, aligned blocks, sequential assignment.</string>
+
+    <!-- CSV -->
+    <string name="csv_base_network_label">Base network</string>
+    <string name="csv_base_mask_label">Base mask</string>
+    <string name="csv_total_addresses_label">Total block addresses</string>
+    <string name="csv_requested_label">Requested hosts</string>
+    <string name="csv_allocated_label">Allocated addresses</string>
+    <string name="csv_efficiency_label" formatted="false">Efficiency (%)</string>
+    <string name="csv_remaining_label">Remaining range</string>
+    <string name="csv_remaining_none">none</string>
+    <string name="csv_remaining_count_label">Remaining addresses</string>
+    <string name="csv_col_name">Subnet</string>
+    <string name="csv_col_requested">Requested hosts</string>
+    <string name="csv_col_usable">Usable hosts</string>
+    <string name="csv_col_prefix">CIDR prefix</string>
+    <string name="csv_col_mask">Dotted mask</string>
+    <string name="csv_col_network">Network address</string>
+    <string name="csv_col_first">First IP</string>
+    <string name="csv_col_last">Last IP</string>
+    <string name="csv_col_broadcast">Broadcast</string>
+    <string name="csv_col_block">Block size</string>
+    <string name="csv_col_wasted">Wasted addresses</string>
+</resources>

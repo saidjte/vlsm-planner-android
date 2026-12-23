@@ -5,7 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.vlsm.planner.R
 import com.vlsm.planner.data.VlsmCalculator
+import com.vlsm.planner.data.VlsmTextsProvider
 import com.vlsm.planner.export.ExportManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +23,10 @@ import kotlinx.coroutines.withContext
  * MVVM : le ViewModel expose un [StateFlow] immuable, l'UI se recompose
  * automatiquement à chaque changement. Aucune logique de calcul ni
  * d'export ne s'exécute sur le thread principal.
+ *
+ * i18n : les valeurs par défaut (noms de sous-réseaux) et les messages
+ * sont résolus paresseusement depuis les ressources, donc dans la
+ * langue courante au moment de l'affichage.
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -36,14 +42,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Type d'export en attente de destination SAF. */
     enum class PendingExport { NONE, PDF, CSV }
 
+    /**
+     * Noms des sous-réseaux par défaut : null tant que l'utilisateur
+     * n'a rien touché, pour suivre la langue courante à l'affichage.
+     */
     data class UiState(
         val networkInput: String = "192.168.10.0/24",
-        val subnets: List<SubnetField> = listOf(
-            SubnetField(nextId(), "Marketing", "100"),
-            SubnetField(nextId(), "Comptabilité", "50"),
-            SubnetField(nextId(), "Technique", "20"),
-            SubnetField(nextId(), "Direction", "10")
-        ),
+        val subnets: List<SubnetField> = emptyList(),
+        val subnetsTouched: Boolean = false,
         val result: VlsmCalculator.VlsmResult? = null,
         val errorMessage: String? = null,
         val isOverflow: Boolean = false,
@@ -55,9 +61,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
+    init {
+        // Première définition des noms par défaut, dans la langue courante.
+        _uiState.update { it.copy(subnets = defaultSubnets()) }
+    }
+
     companion object {
         private var idCounter = 0L
         private fun nextId(): Long = ++idCounter
+    }
+
+    /** Noms par défaut localisés (Marketing, Comptabilité…). */
+    private fun defaultSubnets(): List<SubnetField> {
+        val res = getApplication<Application>().resources
+        return listOf(
+            SubnetField(nextId(), res.getString(R.string.subnet_default_1), "100"),
+            SubnetField(nextId(), res.getString(R.string.subnet_default_2), "50"),
+            SubnetField(nextId(), res.getString(R.string.subnet_default_3), "20"),
+            SubnetField(nextId(), res.getString(R.string.subnet_default_4), "10")
+        )
     }
 
     // ------------------------------------------------------------------
@@ -72,6 +94,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun onSubnetNameChange(id: Long, name: String) {
         _uiState.update { state ->
             state.copy(
+                subnetsTouched = true,
                 subnets = state.subnets.map {
                     if (it.id == id) it.copy(name = name) else it
                 }
@@ -83,6 +106,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun onSubnetHostsChange(id: Long, hosts: String) {
         _uiState.update { state ->
             state.copy(
+                subnetsTouched = true,
                 subnets = state.subnets.map {
                     if (it.id == id) it.copy(hostsInput = hosts.filter { c -> c.isDigit() }) else it
                 }
@@ -92,10 +116,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun addSubnet() {
+        val res = getApplication<Application>().resources
         _uiState.update { state ->
             state.copy(
+                subnetsTouched = true,
                 subnets = state.subnets +
-                    SubnetField(nextId(), "Sous-réseau ${state.subnets.size + 1}", "")
+                    SubnetField(
+                        nextId(),
+                        res.getString(R.string.subnet_new_name, state.subnets.size + 1),
+                        ""
+                    )
             )
         }
     }
@@ -109,15 +139,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Charge un scénario d'exemple prêt à l'étude (vérifié : 88,2 % d'efficacité). */
     fun loadExample() {
+        val res = getApplication<Application>().resources
         _uiState.update {
             it.copy(
                 networkInput = "172.16.0.0/22",
+                subnetsTouched = true,
                 subnets = listOf(
-                    SubnetField(nextId(), "Site A", "500"),
-                    SubnetField(nextId(), "Site B", "200"),
-                    SubnetField(nextId(), "Site C", "100"),
-                    SubnetField(nextId(), "Site D", "50"),
-                    SubnetField(nextId(), "Site E", "25")
+                    SubnetField(nextId(), res.getString(R.string.example_site_a), "500"),
+                    SubnetField(nextId(), res.getString(R.string.example_site_b), "200"),
+                    SubnetField(nextId(), res.getString(R.string.example_site_c), "100"),
+                    SubnetField(nextId(), res.getString(R.string.example_site_d), "50"),
+                    SubnetField(nextId(), res.getString(R.string.example_site_e), "25")
                 )
             )
         }
@@ -137,7 +169,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else VlsmCalculator.SubnetRequest(field.id, field.name.trim(), hosts)
         }
 
-        val result = VlsmCalculator.solve(state.networkInput, requests)
+        val texts = VlsmTextsProvider.from(getApplication<Application>().resources)
+        val result = VlsmCalculator.solve(state.networkInput, requests, texts)
         _uiState.update { current ->
             when (result) {
                 is VlsmCalculator.VlsmResult.Success -> current.copy(
@@ -208,22 +241,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
+            val res = getApplication<Application>().resources
             val message = try {
                 withContext(Dispatchers.IO) {
                     when (pending) {
                         PendingExport.PDF -> {
                             ExportManager.exportPdfToUri(getApplication(), result, uri)
-                            "Plan PDF enregistré avec succès."
+                            res.getString(R.string.export_pdf_success)
                         }
                         PendingExport.CSV -> {
                             ExportManager.exportCsvToUri(getApplication(), result, uri)
-                            "Fichier CSV enregistré avec succès."
+                            res.getString(R.string.export_csv_success)
                         }
                         PendingExport.NONE -> ""
                     }
                 }
             } catch (e: Exception) {
-                "Échec de l'export : ${e.message ?: "erreur inconnue"}"
+                res.getString(
+                    R.string.export_failed,
+                    e.message ?: res.getString(R.string.export_error_unknown)
+                )
             }
             _uiState.update {
                 it.copy(pendingExport = PendingExport.NONE, exportMessage = message)

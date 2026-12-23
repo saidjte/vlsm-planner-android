@@ -50,6 +50,27 @@ object VlsmCalculator {
         val detail: String
     )
 
+    /**
+     * Textes localisés injectés dans [solve] : le moteur reste du Kotlin pur
+     * (testable sans Android), la couche UI fournit les traductions.
+     */
+    class VlsmTexts(
+        val invalidCidr: () -> String,
+        val notAligned: (prefix: Int, firstValid: String) -> String,
+        val noSubnets: () -> String,
+        val minOneHost: () -> String,
+        val nameRequired: () -> String,
+        val overflowTooBig: (name: String, hosts: Int, blockPrefix: Int) -> String,
+        val overflowCapacity: (blockAddresses: Long, needed: Long) -> String,
+        val step1Title: () -> String,
+        val step1Detail: (order: String) -> String,
+        val step2Title: () -> String,
+        val step2Detail: (blockLines: String) -> String,
+        val step2BlockLine: (name: String, hosts: Int, bits: Int, addresses: Long) -> String,
+        val step3Title: () -> String,
+        val step3Detail: (baseIp: String, lastAllocated: String) -> String
+    )
+
     sealed class VlsmResult {
         /** Calcul réussi : sous-réseaux alloués + statistiques + étapes. */
         data class Success(
@@ -146,32 +167,35 @@ object VlsmCalculator {
      * 2. choix du plus petit bloc capable d'héberger hôtes + 2,
      * 3. attribution séquentielle à partir de l'adresse de base,
      * 4. contrôle de dépassement au fur et à mesure.
+     *
+     * [texts] fournit les messages localisés (erreurs, étapes).
      */
-    fun solve(baseNetwork: String, requests: List<SubnetRequest>): VlsmResult {
+    fun solve(
+        baseNetwork: String,
+        requests: List<SubnetRequest>,
+        texts: VlsmTexts
+    ): VlsmResult {
         // --- Validation du réseau de départ -----------------------------
         val parsed = parseCidr(baseNetwork)
-            ?: return VlsmResult.Invalid(
-                "Adresse réseau invalide. Format attendu : 192.168.10.0/24"
-            )
+            ?: return VlsmResult.Invalid(texts.invalidCidr())
         val (baseIp, basePrefix) = parsed
         if (!isNetworkAligned(baseIp, basePrefix)) {
             return VlsmResult.Invalid(
-                "L'adresse n'est pas alignée sur /$basePrefix. " +
-                    "Première adresse valide : " +
-                    formatIp(baseIp and networkMask(basePrefix)) + "/$basePrefix"
+                texts.notAligned(
+                    basePrefix,
+                    formatIp(baseIp and networkMask(basePrefix)) + "/" + basePrefix
+                )
             )
         }
 
         if (requests.isEmpty()) {
-            return VlsmResult.Invalid("Ajoutez au moins un sous-réseau.")
+            return VlsmResult.Invalid(texts.noSubnets())
         }
         if (requests.any { it.requiredHosts <= 0 }) {
-            return VlsmResult.Invalid(
-                "Chaque sous-réseau doit demander au moins 1 hôte."
-            )
+            return VlsmResult.Invalid(texts.minOneHost())
         }
         if (requests.any { it.name.isBlank() }) {
-            return VlsmResult.Invalid("Chaque sous-réseau doit avoir un nom.")
+            return VlsmResult.Invalid(texts.nameRequired())
         }
 
         val blockSizeTotal = 1uL shl (32 - basePrefix) // capacité du bloc
@@ -181,10 +205,10 @@ object VlsmCalculator {
 
         val steps = mutableListOf<Step>()
         steps += Step(
-            "Étape 1 — Tri décroissant",
-            "Les sous-réseaux sont traités du plus grand au plus petit " +
-                "pour minimiser la fragmentation. Ordre retenu : " +
-                sorted.joinToString(" → ") { "${it.name} (${it.requiredHosts})" } + "."
+            texts.step1Title(),
+            texts.step1Detail(
+                sorted.joinToString(" → ") { "${it.name} (${it.requiredHosts})" }
+            )
         )
 
         // --- Étape 2 : calcul des blocs ----------------------------------
@@ -193,8 +217,7 @@ object VlsmCalculator {
             // Le préfixe VLSM ne peut pas sortir du bloc de départ
             if (basePrefix + hostBits > 32) {
                 return VlsmResult.Overflow(
-                    "Le sous-réseau « ${req.name} » demande ${req.requiredHosts} hôtes : " +
-                        "aucun bloc /${32 - hostBits} ne tient dans le réseau de départ.",
+                    texts.overflowTooBig(req.name, req.requiredHosts, 32 - hostBits),
                     totalNeededAddresses = sorted
                         .sumOf { it.requiredHosts.toULong() + 2uL }.toLong(),
                     totalBlockAddresses = blockSizeTotal.toLong()
@@ -203,12 +226,14 @@ object VlsmCalculator {
             req to hostBits
         }
         steps += Step(
-            "Étape 2 — Taille des blocs",
-            "Pour chaque sous-réseau, on cherche n tel que 2^n ≥ hôtes + 2 " +
-                "(l'adresse réseau et le broadcast sont réservés). " +
+            texts.step2Title(),
+            texts.step2Detail(
                 blockAnalysis.joinToString(" • ") { (req, bits) ->
-                    "${req.name} : ${req.requiredHosts} hôtes + 2 = 2^$bits → ${1uL shl bits} adresses"
+                    texts.step2BlockLine(
+                        req.name, req.requiredHosts, bits, (1uL shl bits).toLong()
+                    )
                 }
+            )
         )
 
         // --- Étape 3 : attribution séquentielle --------------------------
@@ -226,8 +251,7 @@ object VlsmCalculator {
             if (broadcast >= limit) {
                 val needed = sorted.sumOf { it.requiredHosts.toULong() + 2uL }
                 return VlsmResult.Overflow(
-                    "Capacité du bloc dépassée : le réseau de départ ne contient " +
-                        "que ${blockSizeTotal} adresses alors que le plan en nécessite au moins $needed.",
+                    texts.overflowCapacity(blockSizeTotal.toLong(), needed.toLong()),
                     totalNeededAddresses = needed.toLong(),
                     totalBlockAddresses = blockSizeTotal.toLong()
                 )
@@ -248,11 +272,8 @@ object VlsmCalculator {
             cursor = broadcast + 1uL
         }
         steps += Step(
-            "Étape 3 — Attribution séquentielle",
-            "Les blocs sont posés côte à côte depuis " + formatIp(baseIp) +
-                ", chacun aligné sur sa taille (frontière naturelle), " +
-                "sans jamais se chevaucher. Dernier bloc attribué : " +
-                formatIp(cursor - 1uL) + "."
+            texts.step3Title(),
+            texts.step3Detail(formatIp(baseIp), formatIp(cursor - 1uL))
         )
 
         // --- Statistiques d'efficacité ----------------------------------
@@ -292,7 +313,7 @@ object VlsmCalculator {
      * Ex. 62 hôtes -> 62 + 2 = 64 = 2^6 -> n = 6 (/26).
      */
     fun requiredHostBits(hosts: Int): Int {
-        require(hosts > 0) { "Le nombre d'hôtes doit être positif" }
+        require(hosts > 0) { "hosts must be positive" }
         var needed = hosts.toLong() + 2
         var bits = 0
         while ((1L shl bits) < needed) bits++

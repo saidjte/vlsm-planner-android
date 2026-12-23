@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.vlsm.planner.R
 import com.vlsm.planner.data.VlsmCalculator
 import java.io.File
 import java.text.SimpleDateFormat
@@ -19,7 +20,10 @@ import java.util.Locale
  *
  * - PDF : dessiné à la main via [PdfDocument] (aucune dépendance lourde),
  *   en-tête coloré, résumé d'efficacité et tableau structuré paginé.
- * - CSV : encodage UTF-8 avec BOM (compatible Excel), séparateur ';' (Excel FR).
+ * - CSV : encodage UTF-8 avec BOM (compatible Excel), séparateur ';'.
+ *
+ * i18n : tous les libellés proviennent des ressources de la langue
+ * courante ; le PDF reste en A4 paysage LTR (document technique).
  */
 object ExportManager {
 
@@ -44,10 +48,10 @@ object ExportManager {
     fun exportPdfToUri(context: Context, result: VlsmCalculator.VlsmResult.Success, uri: Uri): Int {
         // Compteur de pages : PdfDocument n'expose pas pageCount.
         var pages = 0
-        val document = buildPdfDocument(result) { pages++ }
+        val document = buildPdfDocument(context, result) { pages++ }
         try {
             val out = context.contentResolver.openOutputStream(uri)
-                ?: throw IllegalStateException("Flux de sortie indisponible")
+                ?: throw IllegalStateException("Output stream unavailable")
             out.use { document.writeTo(it) }
             return pages
         } finally {
@@ -58,6 +62,7 @@ object ExportManager {
     /** Construit le document PDF complet (en-tête, résumé, tableau paginé).
      *  [onPageStarted] est appelé à chaque page ouverte (comptage). */
     private fun buildPdfDocument(
+        context: Context,
         result: VlsmCalculator.VlsmResult.Success,
         onPageStarted: () -> Unit = {}
     ): PdfDocument {
@@ -82,6 +87,9 @@ object ExportManager {
         }
         val monoPaint = Paint(bodyPaint)
 
+        // Textes localisés (langue courante de l'application)
+        fun str(id: Int) = context.getString(id)
+
         // --- Page 1 : bandeau titre -----------------------------------
         var pageNumber = 1
         onPageStarted()
@@ -89,30 +97,39 @@ object ExportManager {
             PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
         )
         var canvas = page.canvas
-        val dateFmt = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE)
+        // Date au format court de la langue courante
+        val dateFmt = SimpleDateFormat(
+            android.text.format.DateFormat.getBestDateTimePattern(
+                context.resources.configuration.locale, "ddMMyyyy HHmm"
+            ),
+            context.resources.configuration.locale
+        )
         val date = dateFmt.format(Date())
 
         canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 84f, Paint().apply { color = HEADER_BG })
-        canvas.drawText("Plan d'adressage VLSM", MARGIN, 40f, titlePaint)
+        canvas.drawText(str(R.string.plan_title), MARGIN, 40f, titlePaint)
         canvas.drawText(
-            "Réseau ${result.baseNetwork}   •   Masque ${result.baseMask}   •   $date",
+            context.getString(R.string.pdf_header_line, result.baseNetwork, result.baseMask, date),
             MARGIN, 66f,
             titlePaint.apply { textSize = 10f; typeface = Typeface.MONOSPACE }
         )
 
         // --- Résumé d'efficacité ----------------------------------------
         var y = 116f
-        canvas.drawText("Synthèse", MARGIN, y, headerPaint)
+        canvas.drawText(str(R.string.pdf_summary_title), MARGIN, y, headerPaint)
         y += 18f
         val s = result.stats
+        val efficiency = "%.1f".format(context.resources.configuration.locale, s.efficiencyPercent)
         val summaryLines = listOf(
-            "Capacité du bloc de départ : ${s.totalBlockAddresses} adresses  " +
-                "(${result.baseUsableHosts} utilisables)",
-            "Hôtes réellement demandés : ${s.totalRequestedHosts}",
-            "Adresses allouées (somme des blocs) : ${s.totalAllocatedAddresses}",
-            "Efficacité globale : ${"%.1f".format(Locale.FRANCE, s.efficiencyPercent)} %",
-            "Plage restante : ${s.remainingRange ?: "aucune — bloc entièrement utilisé"}" +
-                "  (${s.remainingAddresses} adresses)"
+            context.getString(
+                R.string.pdf_summary_capacity, s.totalBlockAddresses, result.baseUsableHosts
+            ),
+            context.getString(R.string.pdf_summary_requested, s.totalRequestedHosts),
+            context.getString(R.string.pdf_summary_allocated, s.totalAllocatedAddresses),
+            context.getString(R.string.pdf_summary_efficiency, efficiency),
+            s.remainingRange?.let {
+                context.getString(R.string.pdf_summary_remaining, it, s.remainingAddresses)
+            } ?: str(R.string.pdf_summary_remaining_none)
         )
         for (line in summaryLines) {
             canvas.drawText(line, MARGIN, y, bodyPaint)
@@ -138,8 +155,11 @@ object ExportManager {
                 MARGIN - 4, cy - 12, PAGE_WIDTH - MARGIN + 4, cy + 6,
                 headerBackground
             )
-            val heads = listOf("Sous-réseau", "Hôtes", "CIDR", "Adresse réseau",
-                "Première IP", "Dernière IP", "Broadcast", "Perdues")
+            val heads = listOf(
+                R.string.pdf_col_name, R.string.pdf_col_hosts, R.string.pdf_col_cidr,
+                R.string.pdf_col_network, R.string.pdf_col_first, R.string.pdf_col_last,
+                R.string.pdf_col_broadcast, R.string.pdf_col_wasted
+            ).map { str(it) }
             for (i in heads.indices) {
                 canvas.drawText(heads[i], cols[i], cy, headerCellPaint)
             }
@@ -189,7 +209,7 @@ object ExportManager {
         bodyPaint.textSize = 8f
         bodyPaint.color = Color.GRAY
         canvas.drawText(
-            "Généré par VLSM Planner — méthode VLSM : tri décroissant, blocs alignés, attribution séquentielle.",
+            context.getString(R.string.pdf_footer),
             MARGIN, PAGE_HEIGHT - 18f, bodyPaint
         )
         document.finishPage(page)
@@ -202,25 +222,39 @@ object ExportManager {
 
     /**
      * Construit le contenu CSV du plan (BOM UTF-8 pour Excel,
-     * point-virgule comme séparateur, décimales à la française).
+     * point-virgule comme séparateur, libellés localisés).
      */
-    fun buildCsv(result: VlsmCalculator.VlsmResult.Success): String {
+    fun buildCsv(context: Context, result: VlsmCalculator.VlsmResult.Success): String {
         val sb = StringBuilder()
         sb.append('\uFEFF') // BOM UTF-8 : évite les accents cassés dans Excel
-        sb.append("Plan d'adressage VLSM\n")
-        sb.append("Réseau de départ;${result.baseNetwork}\n")
-        sb.append("Masque de départ;${result.baseMask}\n")
+        sb.append(context.getString(R.string.plan_title)).append('\n')
+        sb.append(context.getString(R.string.csv_base_network_label)).append(';')
+            .append(result.baseNetwork).append('\n')
+        sb.append(context.getString(R.string.csv_base_mask_label)).append(';')
+            .append(result.baseMask).append('\n')
         val s = result.stats
-        sb.append("Adresses totales du bloc;${s.totalBlockAddresses}\n")
-        sb.append("Hôtes demandés;${s.totalRequestedHosts}\n")
-        sb.append("Adresses allouées;${s.totalAllocatedAddresses}\n")
-        sb.append("Efficacité (%);${"%.2f".format(Locale.FRANCE, s.efficiencyPercent)}\n")
-        sb.append("Plage restante;${s.remainingRange ?: "aucune"}\n")
-        sb.append("Adresses restantes;${s.remainingAddresses}\n")
+        sb.append(context.getString(R.string.csv_total_addresses_label)).append(';')
+            .append(s.totalBlockAddresses).append('\n')
+        sb.append(context.getString(R.string.csv_requested_label)).append(';')
+            .append(s.totalRequestedHosts).append('\n')
+        sb.append(context.getString(R.string.csv_allocated_label)).append(';')
+            .append(s.totalAllocatedAddresses).append('\n')
+        sb.append(context.getString(R.string.csv_efficiency_label)).append(';')
+            .append("%.2f".format(context.resources.configuration.locale, s.efficiencyPercent))
+            .append('\n')
+        sb.append(context.getString(R.string.csv_remaining_label)).append(';')
+            .append(s.remainingRange ?: context.getString(R.string.csv_remaining_none))
+            .append('\n')
+        sb.append(context.getString(R.string.csv_remaining_count_label)).append(';')
+            .append(s.remainingAddresses).append('\n')
         sb.append('\n')
-        sb.append("Sous-réseau;Hôtes demandés;Hôtes utilisables;Préfixe CIDR;")
-        sb.append("Masque décimal;Adresse réseau;Première IP;Dernière IP;")
-        sb.append("Broadcast;Taille du bloc;Adresses perdues\n")
+        val headers = listOf(
+            R.string.csv_col_name, R.string.csv_col_requested, R.string.csv_col_usable,
+            R.string.csv_col_prefix, R.string.csv_col_mask, R.string.csv_col_network,
+            R.string.csv_col_first, R.string.csv_col_last, R.string.csv_col_broadcast,
+            R.string.csv_col_block, R.string.csv_col_wasted
+        ).joinToString(";") { context.getString(it) }
+        sb.append(headers).append('\n')
         for (sn in result.subnets) {
             sb.append(escapeCsv(sn.request.name)).append(';')
             sb.append(sn.request.requiredHosts).append(';')
@@ -240,8 +274,8 @@ object ExportManager {
     /** Écrit le CSV dans l'[uri] SAF. */
     fun exportCsvToUri(context: Context, result: VlsmCalculator.VlsmResult.Success, uri: Uri) {
         val out = context.contentResolver.openOutputStream(uri)
-            ?: throw IllegalStateException("Flux de sortie indisponible")
-        out.use { it.write(buildCsv(result).toByteArray(Charsets.UTF_8)) }
+            ?: throw IllegalStateException("Output stream unavailable")
+        out.use { it.write(buildCsv(context, result).toByteArray(Charsets.UTF_8)) }
     }
 
     // ------------------------------------------------------------------
@@ -261,14 +295,14 @@ object ExportManager {
 
         file.outputStream().use { fos ->
             if (asPdf) {
-                val doc = buildPdfDocument(result)
+                val doc = buildPdfDocument(context, result)
                 try {
                     doc.writeTo(fos)
                 } finally {
                     doc.close()
                 }
             } else {
-                fos.write(buildCsv(result).toByteArray(Charsets.UTF_8))
+                fos.write(buildCsv(context, result).toByteArray(Charsets.UTF_8))
             }
         }
 
@@ -278,7 +312,10 @@ object ExportManager {
         return Intent(Intent.ACTION_SEND).apply {
             type = mime
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_SUBJECT, "Plan d'adressage VLSM — ${result.baseNetwork}")
+            putExtra(
+                Intent.EXTRA_SUBJECT,
+                context.getString(R.string.share_subject, result.baseNetwork)
+            )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }

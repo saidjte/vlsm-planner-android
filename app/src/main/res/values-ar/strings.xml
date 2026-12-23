@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marque -->
+    <string name="app_tagline">تقسيم IPv4 بقناع متغير الطول</string>
+
+    <!-- Actions -->
+    <string name="action_calculate">احسب</string>
+    <string name="action_example">مثال</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_show">إظهار</string>
+    <string name="action_hide">إخفاء</string>
+    <string name="action_delete_subnet">حذف %1$s</string>
+
+    <!-- Réseau de départ -->
+    <string name="section_base_network">شبكة البداية</string>
+    <string name="field_cidr_label">عنوان CIDR</string>
+    <string name="field_cidr_helper">صيغة CIDR: عنوان شبكة محاذى + بادئة من ‎/0‎ إلى ‎/32‎.</string>
+
+    <!-- Sous-réseaux -->
+    <string name="section_subnets">الشبكات الفرعية (%1$d)</string>
+    <string name="subnets_empty_hint">لا توجد شبكات فرعية. أضف حاجة واحدة على الأقل في المضيفين.</string>
+    <string name="field_name_label">الاسم</string>
+    <string name="field_hosts_label">المضيفون</string>
+    <string name="subnet_new_name">شبكة فرعية %1$d</string>
+
+    <!-- Efficacité -->
+    <string name="section_efficiency">كفاءة الشبكة</string>
+    <string name="efficiency_word">كفاءة</string>
+    <string name="stat_block_capacity">سعة الكتلة</string>
+    <string name="stat_requested_hosts">المضيفون المطلوبون</string>
+    <string name="stat_allocated_addresses">العناوين المخصصة</string>
+    <string name="stat_remaining_range">النطاق المتبقي</string>
+    <string name="stat_remaining_none">لا شيء (الكتلة ممتلئة)</string>
+    <string name="unit_addresses">%1$d عنوانًا</string>
+    <string name="occupation_line">إشغال الكتلة: %1$d / %2$d عنوانًا</string>
+
+    <!-- Plan -->
+    <string name="section_plan">خطة العناوين</string>
+    <string name="subnet_network_label">الشبكة</string>
+    <string name="subnet_broadcast_label">البث</string>
+    <string name="subnet_first_usable_label">أول IP قابل للاستخدام</string>
+    <string name="subnet_last_usable_label">آخر IP</string>
+    <string name="subnet_capacity_label">السعة</string>
+    <string name="subnet_capacity_value">%1$d مضيفًا / %2$d عنوانًا</string>
+    <string name="subnet_waste_label">الهدر</string>
+    <string name="subnet_waste_value">%1$d عنوانًا</string>
+
+    <!-- Étapes pédagogiques -->
+    <string name="section_steps">فهم الحل خطوة بخطوة</string>
+    <string name="steps_collapsed_hint">افتح هذا القسم للاطلاع على منهجية VLSM مطبقة على بياناتك: الفرز، تحديد أحجام الكتل، الإسناد.</string>
+
+    <!-- Export -->
+    <string name="section_export">تصدير الخطة</string>
+    <string name="export_hint">«PDF» و«CSV» يحفظان عبر منتقي ملفات أندرويد؛ «مشاركة» يرسل الملف مباشرة (بريد، واتساب…).</string>
+    <string name="action_share_pdf">مشاركة PDF</string>
+    <string name="action_share_csv">مشاركة CSV</string>
+    <string name="share_chooser_title">مشاركة خطة VLSM</string>
+    <string name="export_pdf_success">تم حفظ خطة PDF بنجاح.</string>
+    <string name="export_csv_success">تم حفظ ملف CSV بنجاح.</string>
+    <string name="export_failed">فشل التصدير: %1$s</string>
+    <string name="export_error_unknown">خطأ غير معروف</string>
+    <string name="share_subject">خطة عناوين VLSM — %1$s</string>
+
+    <!-- Noms par défaut et exemple -->
+    <string name="subnet_default_1">التسويق</string>
+    <string name="subnet_default_2">المحاسبة</string>
+    <string name="subnet_default_3">القسم التقني</string>
+    <string name="subnet_default_4">الإدارة</string>
+    <string name="example_site_a">الموقع أ</string>
+    <string name="example_site_b">الموقع ب</string>
+    <string name="example_site_c">الموقع ج</string>
+    <string name="example_site_d">الموقع د</string>
+    <string name="example_site_e">الموقع هـ</string>
+
+    <!-- Erreurs et étapes du calcul -->
+    <string name="err_invalid_cidr">عنوان شبكة غير صالح. الصيغة المتوقعة: ‏192.168.10.0/24</string>
+    <string name="err_not_aligned">العنوان غير محاذى على ‎/%1$d‎. أول عنوان صالح: ‏%2$s</string>
+    <string name="err_no_subnets">أضف شبكة فرعية واحدة على الأقل.</string>
+    <string name="err_min_one_host">يجب أن تطلب كل شبكة فرعية مضيفًا واحدًا على الأقل.</string>
+    <string name="err_name_required">يجب أن يكون لكل شبكة فرعية اسم.</string>
+    <string name="err_overflow_too_big">الشبكة الفرعية «%1$s» تطلب %2$d مضيفًا: لا توجد كتلة ‎/%3$d‎ تتسع داخل شبكة البداية.</string>
+    <string name="err_overflow_capacity">تم تجاوز سعة الكتلة: شبكة البداية تحتوي على %1$d عنوانًا فقط بينما تتطلب الخطة %2$d على الأقل.</string>
+    <string name="step1_title">الخطوة 1 — فرز تنازلي</string>
+    <string name="step1_detail">تُعالج الشبكات الفرعية من الأكبر إلى الأصغر لتقليل التجزؤ. الترتيب المعتمد: %1$s.</string>
+    <string name="step2_title">الخطوة 2 — أحجام الكتل</string>
+    <string name="step2_detail_intro">لكل شبكة فرعية نبحث عن n بحيث 2^n ≥ المضيفون + 2 (يُحجز عنوان الشبكة وعنوان البث). %1$s</string>
+    <string name="step2_block_line">%1$s: ‏%2$d مضيفًا + 2 = 2^%3$d ← %4$d عنوانًا</string>
+    <string name="step3_title">الخطوة 3 — إسناد متسلسل</string>
+    <string name="step3_detail">تُوضع الكتل جنبًا إلى جنب بدءًا من %1$s، كل منها محاذٍ على حجمه (حدود طبيعية) دون أي تداخل. آخر كتلة مُسندة: %2$s.</string>
+
+    <!-- PDF -->
+    <string name="plan_title">خطة عناوين VLSM</string>
+    <string name="pdf_header_line">الشبكة %1$s • القناع %2$s • %3$s</string>
+    <string name="pdf_summary_title">ملخص</string>
+    <string name="pdf_summary_capacity">سعة كتلة البداية: %1$d عنوانًا (%2$d قابلة للاستخدام)</string>
+    <string name="pdf_summary_requested">المضيفون المطلوبون فعليًا: %1$d</string>
+    <string name="pdf_summary_allocated">العناوين المخصصة (مجموع الكتل): %1$d</string>
+    <string name="pdf_summary_efficiency">الكفاءة الإجمالية: %1$s %%</string>
+    <string name="pdf_summary_remaining">النطاق المتبقي: %1$s (%2$d عنوانًا)</string>
+    <string name="pdf_summary_remaining_none">النطاق المتبقي: لا شيء — الكتلة مستخدمة بالكامل</string>
+    <string name="pdf_col_name">الشبكة الفرعية</string>
+    <string name="pdf_col_hosts">المضيفون</string>
+    <string name="pdf_col_cidr">CIDR</string>
+    <string name="pdf_col_network">عنوان الشبكة</string>
+    <string name="pdf_col_first">أول IP</string>
+    <string name="pdf_col_last">آخر IP</string>
+    <string name="pdf_col_broadcast">البث</string>
+    <string name="pdf_col_wasted">المهدرات</string>
+    <string name="pdf_footer">أُنشئ بواسطة VLSM Planner — منهجية VLSM: فرز تنازلي، كتل محاذاة، إسناد متسلسل.</string>
+
+    <!-- CSV -->
+    <string name="csv_base_network_label">شبكة البداية</string>
+    <string name="csv_base_mask_label">قناع البداية</string>
+    <string name="csv_total_addresses_label">إجمالي عناوين الكتلة</string>
+    <string name="csv_requested_label">المضيفون المطلوبون</string>
+    <string name="csv_allocated_label">العناوين المخصصة</string>
+    <string name="csv_efficiency_label" formatted="false">الكفاءة (%)</string>
+    <string name="csv_remaining_label">النطاق المتبقي</string>
+    <string name="csv_remaining_none">لا شيء</string>
+    <string name="csv_remaining_count_label">العناوين المتبقية</string>
+    <string name="csv_col_name">الشبكة الفرعية</string>
+    <string name="csv_col_requested">المضيفون المطلوبون</string>
+    <string name="csv_col_usable">المضيفون القابلون للاستخدام</string>
+    <string name="csv_col_prefix">بادئة CIDR</string>
+    <string name="csv_col_mask">القناع العشري</string>
+    <string name="csv_col_network">عنوان الشبكة</string>
+    <string name="csv_col_first">أول IP</string>
+    <string name="csv_col_last">آخر IP</string>
+    <string name="csv_col_broadcast">البث</string>
+    <string name="csv_col_block">حجم الكتلة</string>
+    <string name="csv_col_wasted">العناوين المهدرات</string>
+</resources>

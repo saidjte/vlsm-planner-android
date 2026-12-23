@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.vlsm.planner.R
 import com.vlsm.planner.data.VlsmCalculator
 import com.vlsm.planner.ui.theme.*
 import com.vlsm.planner.viewmodel.MainViewModel
@@ -35,6 +37,8 @@ import com.vlsm.planner.viewmodel.MainViewModel.PendingExport
 /**
  * Écran principal : saisie du réseau, liste des sous-réseaux, résultats,
  * explication pédagogique et actions d'export.
+ * i18n : toutes les chaînes proviennent de stringResource(), donc
+ * suivent la langue système ou par application (arabe inclus, RTL).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,9 +82,9 @@ fun MainScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("VLSM Planner", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                         Text(
-                            "Découpage IPv4 à masque variable",
+                            stringResource(R.string.app_tagline),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -95,8 +99,8 @@ fun MainScreen(
             ExtendedFloatingActionButton(
                 onClick = { viewModel.calculate() },
                 icon = { Icon(Icons.Filled.Calculate, contentDescription = null) },
-                text = { Text("Calculer") },
-                modifier = Modifier.padding(end = 8.dp, bottom = 8.dp)
+                text = { Text(stringResource(R.string.action_calculate)) },
+                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
             )
         }
     ) { padding ->
@@ -141,18 +145,18 @@ fun MainScreen(
 @Composable
 private fun NetworkInputCard(state: MainViewModel.UiState, viewModel: MainViewModel) {
     SectionCard(
-        title = "Réseau de départ",
+        title = stringResource(R.string.section_base_network),
         icon = Icons.Filled.Hub,
         trailing = {
             TextButton(onClick = viewModel::loadExample) {
-                Text("Exemple")
+                Text(stringResource(R.string.action_example))
             }
         }
     ) {
         OutlinedTextField(
             value = state.networkInput,
             onValueChange = viewModel::onNetworkInputChange,
-            label = { Text("Adresse CIDR") },
+            label = { Text(stringResource(R.string.field_cidr_label)) },
             placeholder = { Text("192.168.10.0/24") },
             singleLine = true,
             isError = state.errorMessage != null && !state.isOverflow,
@@ -160,7 +164,7 @@ private fun NetworkInputCard(state: MainViewModel.UiState, viewModel: MainViewMo
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            "Notation CIDR : adresse réseau alignée + préfixe /0 à /32.",
+            stringResource(R.string.field_cidr_helper),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp)
@@ -175,14 +179,14 @@ private fun NetworkInputCard(state: MainViewModel.UiState, viewModel: MainViewMo
 @Composable
 private fun SubnetListCard(state: MainViewModel.UiState, viewModel: MainViewModel) {
     SectionCard(
-        title = "Sous-réseaux (${state.subnets.size})",
+        title = stringResource(R.string.section_subnets, state.subnets.size),
         icon = Icons.Filled.Add,
         trailing = {
             TextButton(onClick = viewModel::addSubnet) {
                 Icon(Icons.Filled.Add, contentDescription = null,
                     modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Ajouter")
+                Text(stringResource(R.string.action_add))
             }
         }
     ) {
@@ -192,7 +196,7 @@ private fun SubnetListCard(state: MainViewModel.UiState, viewModel: MainViewMode
             }
             if (state.subnets.isEmpty()) {
                 Text(
-                    "Aucun sous-réseau. Ajoutez au moins un besoin en hôtes.",
+                    stringResource(R.string.subnets_empty_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -211,14 +215,14 @@ private fun SubnetRow(field: MainViewModel.SubnetField, viewModel: MainViewModel
         OutlinedTextField(
             value = field.name,
             onValueChange = { viewModel.onSubnetNameChange(field.id, it) },
-            label = { Text("Nom") },
+            label = { Text(stringResource(R.string.field_name_label)) },
             singleLine = true,
             modifier = Modifier.weight(1.4f)
         )
         OutlinedTextField(
             value = field.hostsInput,
             onValueChange = { viewModel.onSubnetHostsChange(field.id, it) },
-            label = { Text("Hôtes") },
+            label = { Text(stringResource(R.string.field_hosts_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
@@ -227,7 +231,7 @@ private fun SubnetRow(field: MainViewModel.SubnetField, viewModel: MainViewModel
         IconButton(onClick = { viewModel.removeSubnet(field.id) }) {
             Icon(
                 Icons.Filled.Delete,
-                contentDescription = "Supprimer ${field.name}",
+                contentDescription = stringResource(R.string.action_delete_subnet, field.name),
                 tint = MaterialTheme.colorScheme.error
             )
         }
@@ -248,7 +252,7 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
     )
     val efficiencyColor = efficiencyTint(stats.efficiencyPercent)
 
-    SectionCard(title = "Efficacité du réseau", icon = Icons.Filled.Speed) {
+    SectionCard(title = stringResource(R.string.section_efficiency), icon = Icons.Filled.Speed) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(20.dp),
@@ -265,25 +269,35 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "%.1f".format(java.util.Locale.FRANCE, stats.efficiencyPercent) + " %",
+                        "%.1f".format(java.util.Locale.getDefault(), stats.efficiencyPercent) + " %",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = efficiencyColor
                     )
                     Text(
-                        "efficacité",
+                        stringResource(R.string.efficiency_word),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatLine("Capacité du bloc", "${stats.totalBlockAddresses} adresses")
-                StatLine("Hôtes demandés", "${stats.totalRequestedHosts}")
-                StatLine("Adresses allouées", "${stats.totalAllocatedAddresses}")
                 StatLine(
-                    "Plage restante",
-                    stats.remainingRange ?: "aucune (bloc plein)"
+                    stringResource(R.string.stat_block_capacity),
+                    stringResource(R.string.unit_addresses, stats.totalBlockAddresses)
+                )
+                StatLine(
+                    stringResource(R.string.stat_requested_hosts),
+                    "${stats.totalRequestedHosts}"
+                )
+                StatLine(
+                    stringResource(R.string.stat_allocated_addresses),
+                    "${stats.totalAllocatedAddresses}"
+                )
+                StatLine(
+                    stringResource(R.string.stat_remaining_range),
+                    stats.remainingRange
+                        ?: stringResource(R.string.stat_remaining_none)
                 )
             }
         }
@@ -299,7 +313,10 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
                 .padding(top = 12.dp)
         )
         Text(
-            "Occupation du bloc : ${stats.totalAllocatedAddresses} / ${stats.totalBlockAddresses} adresses",
+            stringResource(
+                R.string.occupation_line,
+                stats.totalAllocatedAddresses, stats.totalBlockAddresses
+            ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp)
@@ -342,7 +359,7 @@ private fun Color.luminance(): Float =
 
 @Composable
 private fun ResultsCard(result: VlsmCalculator.VlsmResult.Success) {
-    SectionCard(title = "Plan d'adressage", icon = Icons.Filled.TableChart) {
+    SectionCard(title = stringResource(R.string.section_plan), icon = Icons.Filled.TableChart) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             result.subnets.forEach { subnet ->
                 SubnetResultCard(subnet)
@@ -401,12 +418,14 @@ private fun SubnetResultCard(subnet: VlsmCalculator.AllocatedSubnet) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Réseau", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.subnet_network_label),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     MonoText(subnet.networkAddress)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Broadcast", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.subnet_broadcast_label),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     MonoText(subnet.broadcastAddress)
                 }
@@ -416,12 +435,14 @@ private fun SubnetResultCard(subnet: VlsmCalculator.AllocatedSubnet) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("1ère IP utilisable", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.subnet_first_usable_label),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     MonoText(subnet.firstUsable)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Dernière IP", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.subnet_last_usable_label),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     MonoText(subnet.lastUsable)
                 }
@@ -431,15 +452,22 @@ private fun SubnetResultCard(subnet: VlsmCalculator.AllocatedSubnet) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Capacité", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.subnet_capacity_label),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    MonoText("${subnet.usableHosts} hôtes / ${subnet.blockSize} adresses")
+                    MonoText(
+                        stringResource(
+                            R.string.subnet_capacity_value,
+                            subnet.usableHosts, subnet.blockSize
+                        )
+                    )
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Gaspillage", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.subnet_waste_label),
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        "${subnet.wastedAddresses} adresses",
+                        stringResource(R.string.subnet_waste_value, subnet.wastedAddresses),
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
                         color = if (subnet.wastedAddresses > 0)
@@ -471,11 +499,15 @@ private fun MonoText(text: String) {
 private fun StepsCard(result: VlsmCalculator.VlsmResult.Success) {
     var expanded by remember { mutableStateOf(false) }
     SectionCard(
-        title = "Comprendre la résolution pas-à-pas",
+        title = stringResource(R.string.section_steps),
         icon = Icons.Filled.AutoStories,
         trailing = {
             TextButton(onClick = { expanded = !expanded }) {
-                Text(if (expanded) "Masquer" else "Afficher")
+                Text(
+                    stringResource(
+                        if (expanded) R.string.action_hide else R.string.action_show
+                    )
+                )
             }
         }
     ) {
@@ -519,7 +551,7 @@ private fun StepsCard(result: VlsmCalculator.VlsmResult.Success) {
                 }
             } else {
                 Text(
-                    "Ouvrez cette section pour voir le raisonnement VLSM appliqué à vos données : tri, dimensionnement des blocs, attribution.",
+                    stringResource(R.string.steps_collapsed_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -538,7 +570,7 @@ private fun ExportCard(
     viewModel: MainViewModel,
     onCreateDocument: (PendingExport) -> Unit
 ) {
-    SectionCard(title = "Exporter le plan", icon = Icons.Filled.PictureAsPdf) {
+    SectionCard(title = stringResource(R.string.section_export), icon = Icons.Filled.PictureAsPdf) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -571,7 +603,7 @@ private fun ExportCard(
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Partager PDF")
+                    Text(stringResource(R.string.action_share_pdf))
                 }
                 OutlinedButton(
                     onClick = { viewModel.requestShare(asPdf = false) },
@@ -579,12 +611,11 @@ private fun ExportCard(
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Partager CSV")
+                    Text(stringResource(R.string.action_share_csv))
                 }
             }
             Text(
-                "« PDF » et « CSV » enregistrent via le sélecteur de fichiers Android ; " +
-                    "« Partager » envoie directement le fichier (mail, WhatsApp…).",
+                stringResource(R.string.export_hint),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

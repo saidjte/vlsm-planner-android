@@ -13,6 +13,8 @@ import com.vlsm.planner.viewmodel.MainViewModel.PendingExport
 /**
  * Point d'entrée unique. Héberge le ViewModel, branche les contrats SAF
  * (CreateDocument) pour l'enregistrement et le partage ACTION_SEND.
+ * Les langues suivent la configuration système ou par application
+ * (locales_config.xml, Android 13+).
  */
 class MainActivity : ComponentActivity() {
 
@@ -59,6 +61,11 @@ class MainActivity : ComponentActivity() {
 
     /** Ouvre le menu de partage système pour le fichier exporté. */
     private fun shareFile(intent: android.content.Intent) {
-        startActivity(android.content.Intent.createChooser(intent, "Partager le plan VLSM"))
+        startActivity(
+            android.content.Intent.createChooser(
+                intent,
+                getString(R.string.share_chooser_title)
+            )
+        )
     }
 }

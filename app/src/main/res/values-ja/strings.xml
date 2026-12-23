@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ブランド -->
+    <string name="app_tagline">可変長サブネットマスクによる IPv4 分割</string>
+
+    <!-- アクション -->
+    <string name="action_calculate">計算</string>
+    <string name="action_example">例</string>
+    <string name="action_add">追加</string>
+    <string name="action_show">表示</string>
+    <string name="action_hide">隠す</string>
+    <string name="action_delete_subnet">%1$s を削除</string>
+
+    <!-- 基準ネットワーク -->
+    <string name="section_base_network">基準ネットワーク</string>
+    <string name="field_cidr_label">CIDR アドレス</string>
+    <string name="field_cidr_helper">CIDR 表記：境界に揃えたネットワークアドレス + /0～/32 のプレフィックス。</string>
+
+    <!-- サブネット -->
+    <string name="section_subnets">サブネット（%1$d）</string>
+    <string name="subnets_empty_hint">サブネットがありません。ホスト数の要件を 1 つ以上追加してください。</string>
+    <string name="field_name_label">名前</string>
+    <string name="field_hosts_label">ホスト数</string>
+    <string name="subnet_new_name">サブネット %1$d</string>
+
+    <!-- 効率 -->
+    <string name="section_efficiency">ネットワーク効率</string>
+    <string name="efficiency_word">効率</string>
+    <string name="stat_block_capacity">ブロック容量</string>
+    <string name="stat_requested_hosts">要求ホスト数</string>
+    <string name="stat_allocated_addresses">割り当てアドレス数</string>
+    <string name="stat_remaining_range">残り範囲</string>
+    <string name="stat_remaining_none">なし（ブロック満杯）</string>
+    <string name="unit_addresses">%1$d アドレス</string>
+    <string name="occupation_line">ブロック使用率：%1$d / %2$d アドレス</string>
+
+    <!-- プラン -->
+    <string name="section_plan">アドレッシングプラン</string>
+    <string name="subnet_network_label">ネットワーク</string>
+    <string name="subnet_broadcast_label">ブロードキャスト</string>
+    <string name="subnet_first_usable_label">最初の利用可能 IP</string>
+    <string name="subnet_last_usable_label">最終 IP</string>
+    <string name="subnet_capacity_label">容量</string>
+    <string name="subnet_capacity_value">%1$d ホスト / %2$d アドレス</string>
+    <string name="subnet_waste_label">無駄</string>
+    <string name="subnet_waste_value">%1$d アドレス</string>
+
+    <!-- 学習ステップ -->
+    <string name="section_steps">段階的な解法を理解する</string>
+    <string name="steps_collapsed_hint">このセクションを開くと、あなたのデータに適用された VLSM の考え方（並べ替え、ブロックサイズの決定、割り当て）を確認できます。</string>
+
+    <!-- エクスポート -->
+    <string name="section_export">プランをエクスポート</string>
+    <string name="export_hint">「PDF」と「CSV」は Android のファイル選択画面から保存します。「共有」はファイルを直接送信します（メール、WhatsApp など）。</string>
+    <string name="action_share_pdf">PDF を共有</string>
+    <string name="action_share_csv">CSV を共有</string>
+    <string name="share_chooser_title">VLSM プランを共有</string>
+    <string name="export_pdf_success">PDF プランを保存しました。</string>
+    <string name="export_csv_success">CSV ファイルを保存しました。</string>
+    <string name="export_failed">エクスポートに失敗しました：%1$s</string>
+    <string name="export_error_unknown">不明なエラー</string>
+    <string name="share_subject">VLSM アドレッシングプラン — %1$s</string>
+
+    <!-- 既定の名前と例 -->
+    <string name="subnet_default_1">マーケティング</string>
+    <string name="subnet_default_2">経理</string>
+    <string name="subnet_default_3">技術部</string>
+    <string name="subnet_default_4">経営陣</string>
+    <string name="example_site_a">拠点 A</string>
+    <string name="example_site_b">拠点 B</string>
+    <string name="example_site_c">拠点 C</string>
+    <string name="example_site_d">拠点 D</string>
+    <string name="example_site_e">拠点 E</string>
+
+    <!-- 計算のエラーとステップ -->
+    <string name="err_invalid_cidr">ネットワークアドレスが無効です。期待される形式：192.168.10.0/24</string>
+    <string name="err_not_aligned">アドレスが /%1$d の境界に揃っていません。最初の有効アドレス：%2$s</string>
+    <string name="err_no_subnets">サブネットを 1 つ以上追加してください。</string>
+    <string name="err_min_one_host">各サブネットには 1 ホスト以上の要求が必要です。</string>
+    <string name="err_name_required">各サブネットには名前が必要です。</string>
+    <string name="err_overflow_too_big">サブネット「%1$s」は %2$d ホストを要求しています：基準ネットワークに収まる /%3$d ブロックがありません。</string>
+    <string name="err_overflow_capacity">ブロック容量を超過しました：基準ネットワークには %1$d アドレスしかありませんが、プランには少なくとも %2$d 必要です。</string>
+    <string name="step1_title">ステップ 1 — 降順ソート</string>
+    <string name="step1_detail">断片化を最小限に抑えるため、サブネットは大きいものから順に処理されます。採用した順序：%1$s。</string>
+    <string name="step2_title">ステップ 2 — ブロックサイズ</string>
+    <string name="step2_detail_intro">各サブネットについて、2^n ≥ ホスト数 + 2 となる n を求めます（ネットワークアドレスとブロードキャストは予約済み）。%1$s</string>
+    <string name="step2_block_line">%1$s：%2$d ホスト + 2 = 2^%3$d → %4$d アドレス</string>
+    <string name="step3_title">ステップ 3 — 逐次割り当て</string>
+    <string name="step3_detail">ブロックは %1$s から順に隣接して配置され、それぞれが自身のサイズの境界に揃えられ、決して重なりません。最後に割り当てたブロック：%2$s。</string>
+
+    <!-- PDF -->
+    <string name="plan_title">VLSM アドレッシングプラン</string>
+    <string name="pdf_header_line">ネットワーク %1$s • マスク %2$s • %3$s</string>
+    <string name="pdf_summary_title">概要</string>
+    <string name="pdf_summary_capacity">基準ブロックの容量：%1$d アドレス（利用可能 %2$d）</string>
+    <string name="pdf_summary_requested">実際の要求ホスト数：%1$d</string>
+    <string name="pdf_summary_allocated">割り当てアドレス数（ブロック合計）：%1$d</string>
+    <string name="pdf_summary_efficiency">全体効率：%1$s %%</string>
+    <string name="pdf_summary_remaining">残り範囲：%1$s（%2$d アドレス）</string>
+    <string name="pdf_summary_remaining_none">残り範囲：なし — ブロックは完全に使用済み</string>
+    <string name="pdf_col_name">サブネット</string>
+    <string name="pdf_col_hosts">ホスト</string>
+    <string name="pdf_col_cidr">CIDR</string>
+    <string name="pdf_col_network">ネットワークアドレス</string>
+    <string name="pdf_col_first">最初の IP</string>
+    <string name="pdf_col_last">最終 IP</string>
+    <string name="pdf_col_broadcast">ブロードキャスト</string>
+    <string name="pdf_col_wasted">無駄</string>
+    <string name="pdf_footer">VLSM Planner により生成 — VLSM 手法：降順ソート、境界揃えブロック、逐次割り当て。</string>
+
+    <!-- CSV -->
+    <string name="csv_base_network_label">基準ネットワーク</string>
+    <string name="csv_base_mask_label">基準マスク</string>
+    <string name="csv_total_addresses_label">ブロックの総アドレス数</string>
+    <string name="csv_requested_label">要求ホスト数</string>
+    <string name="csv_allocated_label">割り当てアドレス数</string>
+    <string name="csv_efficiency_label" formatted="false">効率（%）</string>
+    <string name="csv_remaining_label">残り範囲</string>
+    <string name="csv_remaining_none">なし</string>
+    <string name="csv_remaining_count_label">残りアドレス数</string>
+    <string name="csv_col_name">サブネット</string>
+    <string name="csv_col_requested">要求ホスト数</string>
+    <string name="csv_col_usable">利用可能ホスト数</string>
+    <string name="csv_col_prefix">CIDR プレフィックス</string>
+    <string name="csv_col_mask">10 進マスク</string>
+    <string name="csv_col_network">ネットワークアドレス</string>
+    <string name="csv_col_first">最初の IP</string>
+    <string name="csv_col_last">最終 IP</string>
+    <string name="csv_col_broadcast">ブロードキャスト</string>
+    <string name="csv_col_block">ブロックサイズ</string>
+    <string name="csv_col_wasted">無駄アドレス数</string>
+</resources>
