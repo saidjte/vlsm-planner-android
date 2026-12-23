@@ -195,7 +195,8 @@ object VlsmCalculator {
                 return VlsmResult.Overflow(
                     "Le sous-réseau « ${req.name} » demande ${req.requiredHosts} hôtes : " +
                         "aucun bloc /${32 - hostBits} ne tient dans le réseau de départ.",
-                    totalNeededAddresses = sorted.sumOf { it.requiredHosts.toULong() + 2uL },
+                    totalNeededAddresses = sorted
+                        .sumOf { it.requiredHosts.toULong() + 2uL }.toLong(),
                     totalBlockAddresses = blockSizeTotal.toLong()
                 )
             }

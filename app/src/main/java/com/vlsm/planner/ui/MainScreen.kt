@@ -36,6 +36,7 @@ import com.vlsm.planner.viewmodel.MainViewModel.PendingExport
  * Écran principal : saisie du réseau, liste des sous-réseaux, résultats,
  * explication pédagogique et actions d'export.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
@@ -60,6 +61,14 @@ fun MainScreen(
         shareIntent?.let {
             onShareFile(it)
             viewModel.onShareIntentConsumed()
+        }
+    }
+
+    // Export PDF/CSV armé -> ouvrir le sélecteur de fichiers SAF
+    val pendingExport = state.pendingExport
+    LaunchedEffect(pendingExport) {
+        if (pendingExport != PendingExport.NONE) {
+            onCreateDocument(pendingExport)
         }
     }
 
@@ -133,7 +142,12 @@ fun MainScreen(
 private fun NetworkInputCard(state: MainViewModel.UiState, viewModel: MainViewModel) {
     SectionCard(
         title = "Réseau de départ",
-        icon = Icons.Filled.Hub
+        icon = Icons.Filled.Hub,
+        trailing = {
+            TextButton(onClick = viewModel::loadExample) {
+                Text("Exemple")
+            }
+        }
     ) {
         OutlinedTextField(
             value = state.networkInput,
@@ -373,8 +387,7 @@ private fun SubnetResultCard(subnet: VlsmCalculator.AllocatedSubnet) {
                     colors = AssistChipDefaults.assistChipColors(
                         disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         disabledLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    border = null
+                    )
                 )
             }
             Text(
