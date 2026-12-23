@@ -42,19 +42,25 @@ object ExportManager {
      * Retourne le nombre de pages générées, ou lève une [Exception].
      */
     fun exportPdfToUri(context: Context, result: VlsmCalculator.VlsmResult.Success, uri: Uri): Int {
-        val document = buildPdfDocument(result)
+        // Compteur de pages : PdfDocument n'expose pas pageCount.
+        var pages = 0
+        val document = buildPdfDocument(result) { pages++ }
         try {
             val out = context.contentResolver.openOutputStream(uri)
                 ?: throw IllegalStateException("Flux de sortie indisponible")
             out.use { document.writeTo(it) }
-            return document.pageCount
+            return pages
         } finally {
             document.close()
         }
     }
 
-    /** Construit le document PDF complet (en-tête, résumé, tableau paginé). */
-    private fun buildPdfDocument(result: VlsmCalculator.VlsmResult.Success): PdfDocument {
+    /** Construit le document PDF complet (en-tête, résumé, tableau paginé).
+     *  [onPageStarted] est appelé à chaque page ouverte (comptage). */
+    private fun buildPdfDocument(
+        result: VlsmCalculator.VlsmResult.Success,
+        onPageStarted: () -> Unit = {}
+    ): PdfDocument {
         val document = PdfDocument()
         val titlePaint = Paint().apply {
             color = Color.WHITE
@@ -78,6 +84,7 @@ object ExportManager {
 
         // --- Page 1 : bandeau titre -----------------------------------
         var pageNumber = 1
+        onPageStarted()
         var page = document.startPage(
             PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
         )
@@ -146,6 +153,7 @@ object ExportManager {
             if (y > PAGE_HEIGHT - MARGIN) {
                 document.finishPage(page)
                 pageNumber++
+                onPageStarted()
                 page = document.startPage(
                     PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
                 )

@@ -17,12 +17,13 @@ build/
 # Local configuration
 local.properties
 
+# Signing files (secrets — ne jamais publier)
+*.jks
+*.keystore
+keystore.properties
+
 # IDE files
 .idea/
 *.iml
 .vscode/
 .DS_Store
-
-# Signing files
-*.jks
-*.keystore
