@@ -24,6 +24,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Persistance de la langue choisie sur Android 8-12 :
+             service injecté par AppCompat (autoStoreLocales), requis dans le
+             manifest pour que setApplicationLocales survive au redémarrage. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
         <!-- Exposed directory for sharing generated PDF/CSV files via ACTION_SEND. -->
         <provider
             android:name="androidx.core.content.FileProvider"

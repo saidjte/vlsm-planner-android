@@ -1,5 +1,8 @@
 <resources>
-    <style name="Theme.VLSMPlanner" parent="android:Theme.Material.Light.NoActionBar">
+    <!-- AppCompat obligatoire : MainActivity est une AppCompatActivity
+         (backport « langue par application »). Le rendu Compose dessine
+         par-dessus ; le thème ne fournit que la fenêtre. -->
+    <style name="Theme.VLSMPlanner" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>

@@ -478,16 +478,17 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
                         .size(120.dp)
                         .drawBehind {
                             val stroke = Stroke(width = 12.dp.toPx(), cap = StrokeCap.Round)
+                            // Contour centré : marge = demi-épaisseur de trait
                             val inset = stroke.width / 2
                             val arcSize = size.copy(
-                                width = size.width - inset,
-                                height = size.height - inset
+                                width = size.width - stroke.width,
+                                height = size.height - stroke.width
                             )
                             // Piste
                             drawArc(
                                 color = trackColor.copy(alpha = if (dark) 0.35f else 0.6f),
                                 startAngle = 0f, sweepAngle = 360f, useCenter = false,
-                                topLeft = Offset(inset / 2, inset / 2), size = arcSize, style = stroke
+                                topLeft = Offset(inset, inset), size = arcSize, style = stroke
                             )
                             // Arc dégradé animé
                             drawArc(
@@ -497,7 +498,7 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
                                 startAngle = -90f,
                                 sweepAngle = 360f * animatedProgress,
                                 useCenter = false,
-                                topLeft = Offset(inset / 2, inset / 2), size = arcSize, style = stroke
+                                topLeft = Offset(inset, inset), size = arcSize, style = stroke
                             )
                         }
                 )
