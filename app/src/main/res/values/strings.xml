@@ -11,6 +11,9 @@
     <string name="action_show">Afficher</string>
     <string name="action_hide">Masquer</string>
     <string name="action_delete_subnet">Supprimer %1$s</string>
+    <string name="action_language">Changer la langue</string>
+    <string name="language_dialog_title">Choisir la langue</string>
+    <string name="language_system">Langue du système</string>
 
     <!-- Réseau de départ -->
     <string name="section_base_network">Réseau de départ</string>

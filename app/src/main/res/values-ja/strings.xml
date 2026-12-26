@@ -10,6 +10,9 @@
     <string name="action_show">表示</string>
     <string name="action_hide">隠す</string>
     <string name="action_delete_subnet">%1$s を削除</string>
+    <string name="action_language">言語を変更</string>
+    <string name="language_dialog_title">言語を選択</string>
+    <string name="language_system">システムの言語</string>
 
     <!-- 基準ネットワーク -->
     <string name="section_base_network">基準ネットワーク</string>

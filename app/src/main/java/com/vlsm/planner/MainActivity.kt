@@ -1,10 +1,10 @@
 package com.vlsm.planner
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import com.vlsm.planner.ui.MainScreen
 import com.vlsm.planner.ui.theme.VlsmTheme
 import com.vlsm.planner.viewmodel.MainViewModel
@@ -13,10 +13,12 @@ import com.vlsm.planner.viewmodel.MainViewModel.PendingExport
 /**
  * Point d'entrée unique. Héberge le ViewModel, branche les contrats SAF
  * (CreateDocument) pour l'enregistrement et le partage ACTION_SEND.
- * Les langues suivent la configuration système ou par application
- * (locales_config.xml, Android 13+).
+ *
+ * AppCompatActivity : active le backport « langue par application »
+ * d'AppCompat (setApplicationLocales) sous Android 8-12 ; sur Android 13+
+ * la langue se règle aussi depuis les paramètres système.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -40,6 +42,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Recréation (ex. changement de langue) : retraduit les résultats
+        // en conservant les saisies de l'utilisateur.
+        viewModel.refreshForLocale()
         setContent {
             VlsmTheme {
                 MainScreen(

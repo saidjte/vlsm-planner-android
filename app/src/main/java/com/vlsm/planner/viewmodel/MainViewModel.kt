@@ -156,6 +156,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         recalculate()
     }
 
+    /**
+     * À appeler à la recréation de l'activité (changement de langue) :
+     * recalcule pour traduire étapes et messages dans la nouvelle langue.
+     * Les saisies de l'utilisateur (adresses, noms, hôtes) sont conservées.
+     */
+    fun refreshForLocale() {
+        val state = _uiState.value
+        // Les noms n'ont pas été touchés -> recharge les noms par défaut localisés.
+        if (!state.subnetsTouched) {
+            _uiState.update { it.copy(subnets = defaultSubnets()) }
+        }
+        recalculate()
+    }
+
     // ------------------------------------------------------------------
     // Calcul
     // ------------------------------------------------------------------

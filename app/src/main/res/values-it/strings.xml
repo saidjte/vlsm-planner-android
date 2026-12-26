@@ -10,6 +10,9 @@
     <string name="action_show">Mostra</string>
     <string name="action_hide">Nascondi</string>
     <string name="action_delete_subnet">Elimina %1$s</string>
+    <string name="action_language">Cambia lingua</string>
+    <string name="language_dialog_title">Scegli la lingua</string>
+    <string name="language_system">Lingua di sistema</string>
 
     <!-- Rete di partenza -->
     <string name="section_base_network">Rete di partenza</string>
