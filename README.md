@@ -24,8 +24,17 @@ pas à pas et exporte le plan en **PDF** ou **CSV**.
   (zéro dépendance lourde) et CSV UTF-8 avec BOM compatible Excel ;
   enregistrement via SAF (`CreateDocument`) et partage via `FileProvider` +
   `ACTION_SEND`.
-- **Material Design 3** — thème clair et sombre automatiques, palette bleu
-  nuit / cyan, adresses IP en police monospace, badges pour les masques CIDR.
+- **Interface « glass » (v1.3.0)** — langage visuel glassmorphism calibré :
+  `GlassSurface` à cinq couches de lumière (remplissage diagonal, piscine
+  lumineuse, liseré spéculaire, profondeur cuite, réfraction inférieure) et
+  bord dégradé 1dp, sans aucune ombre système ; bibliothèque de composants
+  (`GlassCard`, `GlassButton`, `GlassIconButton`, `GlassChip`, `GlassDialog`
+  avec flou système réel sur Android 12+) ; fond « aurora » ( cinq taches
+  lumineuses en boucle continue de 36 s, grain de verre concassé à graine
+  fixe, vignettage) ; typographie Cairo ; réglage utilisateur « intensité de
+  l'effet verre » (0–100 %) et arrêt de l'animation du fond.
+- **Material Design 3** — thème clair et sombre automatiques, adresses IP en
+  police monospace, badges pour les masques CIDR.
 
 ## Architecture (MVVM)
 

@@ -20,8 +20,8 @@ android {
         applicationId = "com.vlsm.planner"
         minSdk = 26 // PdfDocument + FileProvider + modern Storage Access Framework
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.3.0"
     }
 
     signingConfigs {
@@ -68,6 +68,21 @@ android {
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
+
+    testOptions {
+        unitTests {
+            // Robolectric : lance la vraie Activity avec les vraies ressources.
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+// Robolectric offline : le jar android-all est pré-téléchargé (miroir) pour
+// éviter les limites de débit de Maven Central dans la sandbox de build.
+tasks.withType<Test>().configureEach {
+    val jarsDir = System.getenv("ROBOLECTRIC_JARS") ?: "/tmp/robolectric-jars"
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", jarsDir)
 }
 
 dependencies {
@@ -89,4 +104,11 @@ dependencies {
 
     // No heavy third-party libraries: PDF uses android.graphics.pdf.PdfDocument,
     // CSV is hand-written, exports go through SAF (CreateDocument) + FileProvider.
+
+    // Launch smoke test (Robolectric + Compose UI test) — catches theme /
+    // resource / composition crashes before delivery.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.12.2")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 }

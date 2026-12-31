@@ -133,4 +133,11 @@
     <string name="csv_col_broadcast">Broadcast</string>
     <string name="csv_col_block">Taille du bloc</string>
     <string name="csv_col_wasted">Adresses perdues</string>
+    <!-- Réglages du verre -->
+    <string name="action_settings">Paramètres d\'affichage</string>
+    <string name="settings_title">Paramètres d\'affichage</string>
+    <string name="settings_glass_strength">Intensité de l\'effet verre</string>
+    <string name="percent_value">%1$d %%</string>
+    <string name="settings_motion">Animation du fond</string>
+    <string name="action_close">Fermer</string>
 </resources>

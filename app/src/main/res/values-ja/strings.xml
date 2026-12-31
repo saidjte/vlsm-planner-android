@@ -132,4 +132,11 @@
     <string name="csv_col_broadcast">ブロードキャスト</string>
     <string name="csv_col_block">ブロックサイズ</string>
     <string name="csv_col_wasted">無駄アドレス数</string>
+    <!-- ガラス設定 -->
+    <string name="action_settings">表示設定</string>
+    <string name="settings_title">表示設定</string>
+    <string name="settings_glass_strength">ガラス効果の強さ</string>
+    <string name="percent_value">%1$d %%</string>
+    <string name="settings_motion">背景のアニメーション</string>
+    <string name="action_close">閉じる</string>
 </resources>

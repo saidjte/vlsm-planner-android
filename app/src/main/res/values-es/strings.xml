@@ -132,4 +132,11 @@
     <string name="csv_col_broadcast">Broadcast</string>
     <string name="csv_col_block">Tamaño del bloque</string>
     <string name="csv_col_wasted">Direcciones perdidas</string>
+    <!-- Ajustes del vidrio -->
+    <string name="action_settings">Ajustes de pantalla</string>
+    <string name="settings_title">Ajustes de pantalla</string>
+    <string name="settings_glass_strength">Intensidad del efecto cristal</string>
+    <string name="percent_value">%1$d %%</string>
+    <string name="settings_motion">Animación del fondo</string>
+    <string name="action_close">Cerrar</string>
 </resources>

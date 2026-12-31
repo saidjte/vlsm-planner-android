@@ -132,4 +132,11 @@
     <string name="csv_col_broadcast">Broadcast</string>
     <string name="csv_col_block">Dimensione del blocco</string>
     <string name="csv_col_wasted">Indirizzi perduti</string>
+    <!-- Impostazioni del vetro -->
+    <string name="action_settings">Impostazioni schermo</string>
+    <string name="settings_title">Impostazioni schermo</string>
+    <string name="settings_glass_strength">Intensità dell\'effetto vetro</string>
+    <string name="percent_value">%1$d %%</string>
+    <string name="settings_motion">Animazione dello sfondo</string>
+    <string name="action_close">Chiudi</string>
 </resources>

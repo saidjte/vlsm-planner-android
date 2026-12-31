@@ -2,31 +2,63 @@ package com.vlsm.planner.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Palette « bleu nuit / cyan technologique » ------------------------------
-val Navy10 = Color(0xFF001B33)   // fond le plus sombre (thème sombre)
-val Navy20 = Color(0xFF0D1B2A)  // surfaces sombres
-val Navy30 = Color(0xFF16233A)  // cartes en thème sombre
-val Navy40 = Color(0xFF1E3048)  // surélevé sombre
-val Cyan40 = Color(0xFF00B0CC)  // accent principal
-val Cyan60 = Color(0xFF0097B2)  // accent appuyé (état enfoncé)
-val Cyan80 = Color(0xFF7DE7F6)  // accent en thème sombre
-val BlueGrey95 = Color(0xFFF4F7FA) // fond clair
+// ---------------------------------------------------------------------------
+// Design tokens — « glass » identity (calibrated values, do not tweak ratios)
+// ---------------------------------------------------------------------------
 
-// Palette tertiaire « corail » : contraste chaleureux pour les dégradés. ---
-val Coral30 = Color(0xFF8C3617)   // corail profond (conteneurs sombres)
-val Coral40 = Color(0xFFE2542C)  // accent secondaire clair
-val Coral80 = Color(0xFFFFB59B)  // accent secondaire sombre
+// Brand accents -------------------------------------------------------------
+val Violet = Color(0xFF8B5CF6)      // primary (dark mode)
+val VioletDeep = Color(0xFF6D28D9)  // primary (light mode, deepened for contrast)
+val Blue = Color(0xFF4F8CFF)        // secondary
+val BlueDeep = Color(0xFF2F6BFF)    // secondary (light mode)
+val Cyan = Color(0xFF22D3EE)        // tertiary
+val CyanDeep = Color(0xFF0891B2)    // tertiary (light mode)
+val VioletAlt = Color(0xFF7C5CFF)   // aurora blob n°4
+val Teal = Color(0xFF2DD4BF)        // aurora blob n°5
 
-// Dégradés signature -------------------------------------------------------
-val HeroGradientLight = listOf(Cyan40, Color(0xFF35577D))     // cyan → bleu
-val HeroGradientDark = listOf(Color(0xFF0090A8), Navy20)       // cyan sombre → nuit
-val GaugeGradient = listOf(Cyan40, Coral40)                     // jauge d'efficacité
-val FabGradient = listOf(Cyan40, Color(0xFF1E88B8))            // bouton Calculer
+// Semantic ------------------------------------------------------------------
+val Success = Color(0xFF34D399)
+val SuccessDeep = Color(0xFF059669)
+val Error = Color(0xFFFB7185)
+val ErrorDeep = Color(0xFFE11D48)
+val Hint = Color(0xFFFBBF24)
+val HintDeep = Color(0xFFD97706)
 
-// Accents sémantiques -----------------------------------------------------
-val SuccessGreen = Color(0xFF2E9E4F)   // efficacité élevée
-val SuccessGreenDark = Color(0xFF81D48F)
-val WarningOrange = Color(0xFFE65100) // efficacité moyenne / gaspillage
-val WarningOrangeDark = Color(0xFFFFB74D)
-val AlertRed = Color(0xFFC62828)       // dépassement de capacité
-val AlertRedDark = Color(0xFFFF8A80)
+// Text ----------------------------------------------------------------------
+val TextPrimaryDark = Color(0xFFFFFFFF)  // on dark glass
+val TextSecondaryDark = Color(0xFFA8B3CF)
+val TextPrimaryLight = Color(0xFF171C2E) // on light glass
+val TextSecondaryLight = Color(0xFF4A5578)
+
+// Backgrounds & surfaces ----------------------------------------------------
+// dark: vertical gradient #0B1020 -> #151B32, surface #1A2138, variant #222B47, border #39415F
+val BgDarkTop = Color(0xFF0B1020)
+val BgDarkBottom = Color(0xFF151B32)
+val SurfaceDark = Color(0xFF1A2138)
+val SurfaceVariantDark = Color(0xFF222B47)
+val BorderDark = Color(0xFF39415F)
+
+// light: vertical gradient #EEF2FB -> #E3EAF8, surface #F4F7FE, variant #E1E7F6, border #B4BEDE
+val BgLightTop = Color(0xFFEEF2FB)
+val BgLightBottom = Color(0xFFE3EAF8)
+val SurfaceLight = Color(0xFFF4F7FE)
+val SurfaceVariantLight = Color(0xFFE1E7F6)
+val BorderLight = Color(0xFFB4BEDE)
+
+// Aurora blob palette (dark) ------------------------------------------------
+val AuroraViolet = Color(0xFF8B5CF6)
+val AuroraBlue = Color(0xFF4F8CFF)
+val AuroraCyan = Color(0xFF22D3EE)
+val AuroraVioletAlt = Color(0xFF7C5CFF)
+val AuroraTeal = Color(0xFF2DD4BF)
+
+// Aurora blob palette (light, pastel) ---------------------------------------
+val AuroraVioletPastel = Color(0xFFB9A7FF)
+val AuroraBluePastel = Color(0xFF9EC1FF)
+val AuroraCyanPastel = Color(0xFF8EE9F5)
+val AuroraVioletAltPastel = Color(0xFFC9B8FF)
+val AuroraTealPastel = Color(0xFFA8E8DD)
+
+// Gradients kept from the original identity (efficiency gauge, FAB) ---------
+val GaugeGradient = listOf(Violet, Cyan)          // efficiency arc
+val FabGradient = listOf(Violet, Color(0xFF7C3AED)) // hero action

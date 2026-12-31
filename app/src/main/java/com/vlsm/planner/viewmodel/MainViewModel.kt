@@ -1,6 +1,7 @@
 package com.vlsm.planner.viewmodel
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -55,20 +56,48 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val isOverflow: Boolean = false,
         val pendingExport: PendingExport = PendingExport.NONE,
         val shareIntent: Intent? = null,
-        val exportMessage: String? = null
+        val exportMessage: String? = null,
+        /** Réglage utilisateur : force de l'effet verre, 0..1. */
+        val glassIntensity: Float = 1f,
+        /** Réglage utilisateur : animation du fond aurora activée. */
+        val animateBackground: Boolean = true
     )
+
+    private val prefs =
+        application.getSharedPreferences("glass_settings", Context.MODE_PRIVATE)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     init {
         // Première définition des noms par défaut, dans la langue courante.
-        _uiState.update { it.copy(subnets = defaultSubnets()) }
+        _uiState.update {
+            it.copy(
+                subnets = defaultSubnets(),
+                glassIntensity = prefs.getFloat(KEY_INTENSITY, 1f).coerceIn(0f, 1f),
+                animateBackground = prefs.getBoolean(KEY_ANIMATE, true)
+            )
+        }
+    }
+
+    /** Réglage « force de l'effet verre » (0..1) — persistant, effet immédiat. */
+    fun setGlassIntensity(value: Float) {
+        val v = value.coerceIn(0f, 1f)
+        prefs.edit().putFloat(KEY_INTENSITY, v).apply()
+        _uiState.update { it.copy(glassIntensity = v) }
+    }
+
+    /** Active / fige l'animation du fond aurora (économie d'énergie). */
+    fun setAnimateBackground(value: Boolean) {
+        prefs.edit().putBoolean(KEY_ANIMATE, value).apply()
+        _uiState.update { it.copy(animateBackground = value) }
     }
 
     companion object {
         private var idCounter = 0L
         private fun nextId(): Long = ++idCounter
+        private const val KEY_INTENSITY = "glass_intensity"
+        private const val KEY_ANIMATE = "aurora_animate"
     }
 
     /** Noms par défaut localisés (Marketing, Comptabilité…). */

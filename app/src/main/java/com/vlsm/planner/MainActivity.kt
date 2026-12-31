@@ -5,6 +5,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
 import com.vlsm.planner.ui.MainScreen
 import com.vlsm.planner.ui.theme.VlsmTheme
 import com.vlsm.planner.viewmodel.MainViewModel
@@ -42,11 +45,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Fond aurora dessiné de bord à bord (barres système transparentes).
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         // Recréation (ex. changement de langue) : retraduit les résultats
         // en conservant les saisies de l'utilisateur.
         viewModel.refreshForLocale()
         setContent {
-            VlsmTheme {
+            val state by viewModel.uiState.collectAsState()
+            VlsmTheme(glassIntensity = state.glassIntensity) {
                 MainScreen(
                     viewModel = viewModel,
                     onCreateDocument = { pending ->

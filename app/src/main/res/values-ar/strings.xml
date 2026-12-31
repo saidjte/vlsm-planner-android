@@ -132,4 +132,11 @@
     <string name="csv_col_broadcast">البث</string>
     <string name="csv_col_block">حجم الكتلة</string>
     <string name="csv_col_wasted">العناوين المهدرات</string>
+    <!-- إعدادات الزجاج -->
+    <string name="action_settings">إعدادات العرض</string>
+    <string name="settings_title">إعدادات العرض</string>
+    <string name="settings_glass_strength">قوة تأثير الزجاج</string>
+    <string name="percent_value">%1$d %%</string>
+    <string name="settings_motion">تحريك الخلفية</string>
+    <string name="action_close">إغلاق</string>
 </resources>
