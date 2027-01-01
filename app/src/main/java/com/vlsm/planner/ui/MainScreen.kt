@@ -508,8 +508,9 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
                         }
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Locale.US : chiffres 0123456789 dans toutes les langues (ar inclus).
                     Text(
-                        "%.1f".format(Locale.getDefault(), stats.efficiencyPercent) + " %",
+                        "%.1f".format(Locale.US, stats.efficiencyPercent) + " %",
                         style = MaterialTheme.typography.titleLarge,
                         color = efficiencyColor
                     )
@@ -520,7 +521,9 @@ private fun EfficiencyCard(result: VlsmCalculator.VlsmResult.Success) {
                     )
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
+            // Chaque statistique sur DEUX lignes (libellé puis valeur) : plus de
+            // libellé/valeur comprimés côte à côte — lisibilité maximale en RTL.
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
                 StatLine(
                     stringResource(R.string.stat_block_capacity),
                     stringResource(R.string.unit_addresses, stats.totalBlockAddresses)
@@ -578,22 +581,26 @@ private fun GlassProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Statistique « aérée » : le libellé occupe sa propre ligne, la valeur
+ * s'affiche en dessous — jamais comprimés côte à côte (lisibilité RTL).
+ */
 @Composable
 private fun StatLine(label: String, value: String) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             value,
             style = MonoAddressStyle.copy(
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                fontSize = MaterialTheme.typography.labelLarge.fontSize
             ),
             fontWeight = FontWeight.SemiBold
         )

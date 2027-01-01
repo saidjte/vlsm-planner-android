@@ -1,17 +1,23 @@
 package com.vlsm.planner
 
+import android.content.Context
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import com.vlsm.planner.ui.MainScreen
+import com.vlsm.planner.ui.lang.LanguageManager
 import com.vlsm.planner.ui.theme.VlsmTheme
 import com.vlsm.planner.viewmodel.MainViewModel
 import com.vlsm.planner.viewmodel.MainViewModel.PendingExport
+import java.util.Locale
 
 /**
  * Point d'entrée unique. Héberge le ViewModel, branche les contrats SAF
@@ -24,6 +30,37 @@ import com.vlsm.planner.viewmodel.MainViewModel.PendingExport
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+
+    /**
+     * Chiffres latins 0123456789 même quand l'arabe vient du réglage
+     * système : on force « ar-u-nu-latn » AVANT qu'AppCompat ne construise
+     * le contexte localisé — donc sans recreate visible.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        upgradeArabicToLatinDigits()
+        super.attachBaseContext(newBase)
+    }
+
+    /**
+     * Idempotent : un tag déjà doté de -u-nu-latn ne déclenche rien,
+     * donc aucun risque de boucle de recreation.
+     */
+    private fun upgradeArabicToLatinDigits() {
+        try {
+            val applied = AppCompatDelegate.getApplicationLocales()
+            val effective: Locale? =
+                if (!applied.isEmpty) applied.get(0)
+                else Resources.getSystem().configuration.locales[0]
+            if (effective != null && LanguageManager.needsLatinDigits(effective)) {
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags(LanguageManager.LATIN_DIGITS_ARABIC)
+                )
+            }
+        } catch (_: RuntimeException) {
+            // Environnement sans LocaleManager (JVM de test) : le sélecteur
+            // intégré reste la voie d'application normale sur appareil.
+        }
+    }
 
     /**
      * Contrat SAF : lancé quand le ViewModel arme un export PDF/CSV.

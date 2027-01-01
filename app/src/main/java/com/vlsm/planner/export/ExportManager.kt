@@ -97,12 +97,13 @@ object ExportManager {
             PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
         )
         var canvas = page.canvas
-        // Date au format court de la langue courante
+        // Date au format court de la langue courante. Symboles Locale.US :
+        // chiffres 0123456789 garantis même en arabe (motif local conservé).
         val dateFmt = SimpleDateFormat(
             android.text.format.DateFormat.getBestDateTimePattern(
                 context.resources.configuration.locale, "ddMMyyyy HHmm"
             ),
-            context.resources.configuration.locale
+            Locale.US
         )
         val date = dateFmt.format(Date())
 
@@ -119,7 +120,8 @@ object ExportManager {
         canvas.drawText(str(R.string.pdf_summary_title), MARGIN, y, headerPaint)
         y += 18f
         val s = result.stats
-        val efficiency = "%.1f".format(context.resources.configuration.locale, s.efficiencyPercent)
+        // Locale.US : 0123456789 + point décimal, dans toutes les langues.
+        val efficiency = "%.1f".format(Locale.US, s.efficiencyPercent)
         val summaryLines = listOf(
             context.getString(
                 R.string.pdf_summary_capacity, s.totalBlockAddresses, result.baseUsableHosts
@@ -240,7 +242,7 @@ object ExportManager {
         sb.append(context.getString(R.string.csv_allocated_label)).append(';')
             .append(s.totalAllocatedAddresses).append('\n')
         sb.append(context.getString(R.string.csv_efficiency_label)).append(';')
-            .append("%.2f".format(context.resources.configuration.locale, s.efficiencyPercent))
+            .append("%.2f".format(Locale.US, s.efficiencyPercent))
             .append('\n')
         sb.append(context.getString(R.string.csv_remaining_label)).append(';')
             .append(s.remainingRange ?: context.getString(R.string.csv_remaining_none))

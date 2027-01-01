@@ -20,8 +20,8 @@ android {
         applicationId = "com.vlsm.planner"
         minSdk = 26 // PdfDocument + FileProvider + modern Storage Access Framework
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.3.1"
     }
 
     signingConfigs {
@@ -77,10 +77,13 @@ android {
     }
 }
 
-// Robolectric offline : le jar android-all est pré-téléchargé (miroir) pour
+// Robolectric offline : le jar android-all est pré-téléchargé pour
 // éviter les limites de débit de Maven Central dans la sandbox de build.
+// Emplacement durable (hors /tmp, recyclé) : ../robolectric-jars,
+// surchargeable via la variable d'environnement ROBOLECTRIC_JARS.
 tasks.withType<Test>().configureEach {
-    val jarsDir = System.getenv("ROBOLECTRIC_JARS") ?: "/tmp/robolectric-jars"
+    val jarsDir = System.getenv("ROBOLECTRIC_JARS")
+        ?: rootProject.file("../robolectric-jars").absolutePath
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", jarsDir)
 }
